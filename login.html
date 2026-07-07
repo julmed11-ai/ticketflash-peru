@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicketFlash Perú | Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(135deg,#07111f,#101b2f,#0b1220);
+overflow:hidden;
+}
+
+body::before{
+content:"";
+position:absolute;
+width:650px;
+height:650px;
+background:#cfff31;
+filter:blur(220px);
+opacity:.16;
+top:-200px;
+right:-200px;
+border-radius:50%;
+}
+
+body::after{
+content:"";
+position:absolute;
+width:550px;
+height:550px;
+background:#00c8ff;
+filter:blur(220px);
+opacity:.08;
+bottom:-180px;
+left:-180px;
+border-radius:50%;
+}
+
+.login{
+position:relative;
+z-index:2;
+width:430px;
+background:rgba(255,255,255,.09);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.13);
+border-radius:26px;
+padding:45px;
+box-shadow:0 30px 70px rgba(0,0,0,.5);
+}
+
+.logo{
+text-align:center;
+font-size:42px;
+font-weight:800;
+margin-bottom:12px;
+}
+
+.logo span{
+color:#b7ff24;
+}
+
+.logo b{
+color:white;
+}
+
+h2{
+text-align:center;
+color:white;
+font-size:26px;
+margin-bottom:8px;
+}
+
+.descripcion{
+text-align:center;
+color:#cfd6e5;
+font-size:14px;
+margin-bottom:35px;
+}
+
+.input{
+margin-bottom:20px;
+}
+
+.input label{
+display:block;
+color:white;
+font-size:14px;
+font-weight:500;
+margin-bottom:8px;
+}
+
+.input input{
+width:100%;
+height:55px;
+border:none;
+outline:none;
+border-radius:15px;
+padding:0 18px;
+background:white;
+color:#111827;
+font-size:15px;
+}
+
+.input input:focus{
+box-shadow:0 0 0 3px rgba(207,255,49,.35);
+}
+
+button{
+width:100%;
+height:55px;
+border:none;
+border-radius:15px;
+background:#cfff31;
+color:#111827;
+font-size:17px;
+font-weight:800;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 15px 35px rgba(207,255,49,.35);
+}
+
+#error{
+margin-top:18px;
+text-align:center;
+color:#ff8585;
+font-size:14px;
+font-weight:500;
+display:none;
+}
+
+.loading{
+display:none;
+text-align:center;
+margin-top:5px;
+}
+
+.spinner{
+width:48px;
+height:48px;
+margin:0 auto;
+border:4px solid rgba(255,255,255,.2);
+border-top:4px solid #cfff31;
+border-radius:50%;
+animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+100%{
+transform:rotate(360deg);
+}
+}
+
+.loading h3{
+margin-top:20px;
+color:white;
+font-size:22px;
+font-weight:700;
+}
+
+#estado{
+margin-top:10px;
+color:#d8d8d8;
+font-size:14px;
+}
+
+.progress{
+width:100%;
+height:12px;
+background:rgba(255,255,255,.12);
+border-radius:50px;
+overflow:hidden;
+margin-top:24px;
+}
+
+.progress-bar{
+width:0%;
+height:100%;
+background:linear-gradient(90deg,#d7ff39,#b7ff00,#89ff00);
+border-radius:50px;
+transition:.15s;
+box-shadow:0 0 20px #cfff31;
+}
+
+#porcentaje{
+margin-top:12px;
+font-size:20px;
+font-weight:800;
+color:#cfff31;
+letter-spacing:1px;
+}
+
+small{
+display:block;
+margin-top:28px;
+text-align:center;
+color:#9ca7bd;
+font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login">
+
+    <div class="logo">
+        <span>ticket</span><b>flash</b>
+    </div>
+
+    <div id="formBox">
+
+        <h2>Acceso privado</h2>
+        <p class="descripcion">Ingresa tus credenciales para continuar.</p>
+
+        <form id="loginForm">
+
+            <div class="input">
+                <label>Correo</label>
+                <input type="text" id="correo" placeholder="Ingresa tu usuario">
+            </div>
+
+            <div class="input">
+                <label>Contraseña</label>
+                <input type="password" id="clave" placeholder="Ingresa tu contraseña">
+            </div>
+
+            <button type="submit">Iniciar sesión</button>
+
+        </form>
+
+        <div id="error">
+            Credenciales incorrectas. Intenta nuevamente.
+        </div>
+
+    </div>
+
+    <div class="loading" id="loading">
+
+        <div class="spinner"></div>
+
+        <h3>Validando credenciales</h3>
+
+        <p id="estado">
+            Conectando con TicketFlash...
+        </p>
+
+        <div class="progress">
+            <div class="progress-bar" id="barra"></div>
+        </div>
+
+        <div id="porcentaje">0%</div>
+
+    </div>
+
+    <small>© TicketFlash Perú 2026</small>
+
+</div>
+
+<script>
+const usuario = "DESCUENTOS2026@";
+const password = "EVENTOSPERU2026";
+
+document.getElementById("loginForm").addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const u = document.getElementById("correo").value.trim();
+    const p = document.getElementById("clave").value;
+
+    document.getElementById("error").style.display = "none";
+
+    if(u === usuario && p === password){
+
+        document.getElementById("formBox").style.display = "none";
+        document.getElementById("loading").style.display = "block";
+
+        const barra = document.getElementById("barra");
+        const estado = document.getElementById("estado");
+        const porcentaje = document.getElementById("porcentaje");
+
+        let progreso = 0;
+
+        const mensajes = [
+            "Conectando con TicketFlash...",
+            "Validando credenciales...",
+            "Comprobando permisos...",
+            "Autenticando usuario...",
+            "Preparando plataforma...",
+            "Acceso concedido..."
+        ];
+
+        const carga = setInterval(() => {
+
+            progreso++;
+
+            barra.style.width = progreso + "%";
+            porcentaje.innerHTML = progreso + "%";
+
+            if(progreso >= 10) estado.innerHTML = mensajes[1];
+            if(progreso >= 30) estado.innerHTML = mensajes[2];
+            if(progreso >= 55) estado.innerHTML = mensajes[3];
+            if(progreso >= 80) estado.innerHTML = mensajes[4];
+            if(progreso >= 98) estado.innerHTML = mensajes[5];
+
+            if(progreso >= 100){
+
+                clearInterval(carga);
+
+                sessionStorage.setItem("login","ok");
+
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 500);
+
+            }
+
+        }, 25);
+
+    }else{
+
+        document.getElementById("error").style.display = "block";
+
+    }
+
+});
+</script>
+
+</body>
+</html>

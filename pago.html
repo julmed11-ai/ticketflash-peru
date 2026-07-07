@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pago seguro - TicketFlash</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial,sans-serif}
+body{background:#f4f6fb;color:#111827}
+
+/* HEADER */
+header{background:white;border-bottom:1px solid #e5e7eb;padding:18px 22px}
+.nav{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:950;color:#5c8f00;letter-spacing:.5px}
+.logo span{color:#111827}
+.demo{background:#d9ff66;color:#203500;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:900;text-transform:uppercase}
+
+/* MAIN */
+main{max-width:1050px;margin:auto;padding:35px 22px}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:24px}
+
+/* CARD */
+.card{background:white;border:1px solid #e5e7eb;border-radius:24px;box-shadow:0 18px 45px rgba(15,23,42,.08);padding:26px}
+
+/* TITLES */
+h1{font-size:32px;margin-bottom:8px}
+.sub{color:#6b7280;margin-bottom:24px;font-size:14px}
+
+/* FORM */
+label{font-weight:800;font-size:14px;margin-bottom:8px;display:block}
+input,select{width:100%;padding:14px;border:1px solid #d1d5db;border-radius:14px;margin-bottom:16px;font-size:15px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:#5c8f00;box-shadow:0 0 0 4px rgba(92,143,0,.12)}
+input::placeholder{color:#9ca3af;font-size:14px}
+
+/* BUTTON */
+.btn{width:100%;border:0;background:#5c8f00;color:white;padding:15px;border-radius:15px;font-weight:950;font-size:16px;cursor:pointer;transition:background .15s,transform .05s}
+.btn:hover{background:#3f6212}
+.btn:active{transform:scale(.98)}
+
+/* BOXES */
+.box{display:none;margin-top:22px;padding:20px;border-radius:18px;background:#f8fafc;border:1px solid #e5e7eb;text-align:center}
+.box h3{font-size:18px;margin-bottom:6px}
+
+/* LOADER */
+.loader{width:46px;height:46px;border:5px solid #d1d5db;border-top-color:#5c8f00;border-radius:50%;margin:10px auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* QR & CODE */
+.qr{max-width:260px;width:100%;border-radius:18px;border:1px solid #e5e7eb;margin:15px auto;display:block;background:#f9fafb}
+.code{background:#111827;color:white;padding:13px;border-radius:13px;font-size:20px;font-weight:950;letter-spacing:2px;margin:12px 0}
+
+/* COUNTDOWN */
+.countdown-box{margin-top:16px;padding:14px 16px;border-radius:14px;background:#fef3c7;border:1px solid #fed7aa;color:#92400e;font-size:13px;text-align:left}
+.countdown-label{font-weight:700;font-size:13px;margin-bottom:6px}
+.countdown-time{font-size:18px;font-weight:900;letter-spacing:1px}
+
+/* SUMMARY */
+.summary h3{font-size:23px;margin-bottom:18px}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid #eef2f7;padding:13px 0;color:#374151;font-size:14px}
+.row span{color:#6b7280}
+.total{font-size:28px;font-weight:950;color:#365314;margin-top:18px}
+
+/* SAFE / INFO */
+.safe{margin-top:16px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:14px 16px;border-radius:15px;font-weight:500;font-size:13px;line-height:1.5}
+.safe strong{font-size:14px}
+
+.method-box{margin-top:16px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:14px 16px;border-radius:15px;font-size:13px;text-align:left}
+.method-box strong{font-size:14px}
+
+/* FOOTNOTE */
+small{color:#6b7280;font-size:12px}
+
+/* RESPONSIVE */
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  header{padding:14px 18px}
+  main{padding:26px 18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">ticket<span>flash</span></div>
+    <div class="demo">SHOP</div>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+
+    <!-- SECCIÓN PAGO -->
+    <section class="card">
+      <h1>Finalizar compra</h1>
+      <p class="sub">
+        Completa los datos de tu compra para generar tu código de pago seguro y asegurar tus entradas durante el tiempo de sesión activa.
+      </p>
+
+      <label for="email">Correo Gmail de contacto</label>
+      <input id="email" type="email" placeholder="correo@gmail.com">
+
+      <label for="zona">Zona de entrada</label>
+      <select id="zona">
+        <option value="vip">ZONA VIP — S/ 1,500.00</option>
+        <option value="occidente">Tribuna Occidente — S/ 400.20</option>
+        <option value="norte">Tribuna Norte — S/ 289.80</option>
+      </select>
+
+      <label for="cantidad">Cantidad de entradas</label>
+      <select id="cantidad">
+        <option value="1">1 entrada</option>
+        <option value="2">2 entradas</option>
+        <option value="3">3 entradas</option>
+        <option value="4">4 entradas</option>
+      </select>
+
+      <button class="btn" onclick="generarPago()">Generar código de pago</button>
+
+      <!-- ESTADO: CARGANDO -->
+      <div class="box" id="loadingBox">
+        <div class="loader"></div>
+        <h3>Generando código de pago...</h3>
+        <small>
+          Estamos creando tu pedido de forma segura. Este proceso puede tomar solo unos segundos. No cierres ni actualices la ventana.
+        </small>
+      </div>
+
+      <!-- ESTADO: RESULTADO -->
+      <div class="box" id="resultBox">
+        <h3>Código de pago generado correctamente</h3>
+        <small>
+          Escanea el código o utiliza el código alfanumérico para completar el pago en el canal habilitado. Tu reserva estará activa mientras dure la sesión.
+        </small>
+
+        <img id="qrImg" class="qr" src="" alt="Código de pago TicketFlash">
+
+        <div class="code" id="payCode">TF-000000</div>
+
+        <p><b>Correo registrado:</b> <span id="mailOut">—</span></p>
+        <p><b>Zona seleccionada:</b> <span id="zonaOut">—</span></p>
+        <p><b>Importe total:</b> S/ <span id="totalOut">0.00</span></p>
+
+        <!-- CUENTA REGRESIVA -->
+        <div class="countdown-box" id="countdownBox">
+          <div class="countdown-label">Tiempo restante para completar el pago</div>
+          <div class="countdown-time" id="countdownTime">10:00</div>
+          <small>
+            Por seguridad, este código de pago y la sesión de compra expirarán automáticamente cuando el tiempo llegue a 00:00. 
+            Si tu sesión expira, deberás generar un nuevo código.
+          </small>
+        </div>
+
+        <small id="sessionStatus">
+          Código y sesión activos. Completa el pago antes de que el tiempo expire para garantizar la disponibilidad de tus entradas.
+        </small>
+      </div>
+    </section>
+
+    <!-- RESUMEN / INFO -->
+    <aside class="card summary">
+      <h3>Resumen de la compra</h3>
+
+      <div class="row">
+        <span>Evento</span>
+        <b>BTS Experience Lima</b>
+      </div>
+      <div class="row">
+        <span>Fecha</span>
+        <b>09 Oct 2026</b>
+      </div>
+      <div class="row">
+        <span>Hora</span>
+        <b>20:00</b>
+      </div>
+      <div class="row">
+        <span>Lugar</span>
+        <b>Estadio San Marcos</b>
+      </div>
+      <div class="row">
+        <span>Promoción activa</span>
+        <b style="color:#16a34a;">40% OFF en zonas seleccionadas</b>
+      </div>
+
+       <div class="method-box">
+        <strong>Métodos de pago habilitados</strong><br><br>
+        - Pagos mediante aplicaciones bancarias y billeteras digitales compatibles.<br>
+        - Tarjeta de débito y crédito, según disponibilidad del canal de pago.<br>
+        - Transferencias desde entidades participantes autorizadas.<br><br>
+        <small>
+          TicketFlash procesa tus pagos a través de pasarelas certificadas y canales seguros con cifrado de datos.
+        </small>
+      </div>
+
+      <div class="safe">
+        <strong>Información importante sobre tu compra</strong><br><br>
+
+        Una vez que el pago haya sido procesado correctamente, recibirás un correo automático en el Gmail que registraste con:<br><br>
+
+        ✔ Confirmación formal de la compra.<br>
+        ✔ Detalle de las entradas adquiridas (zona, cantidad y monto total).<br>
+        ✔ Código de pago registrado en el sistema TicketFlash.<br>
+        ✔ Instrucciones para el acceso al evento y recomendaciones de ingreso.<br><br>
+
+        <small>
+          Si no encuentras el mensaje en tu bandeja principal, revisa las carpetas de <b>Spam</b> o <b>Promociones</b>. 
+          Para garantizar la recepción, agrega TicketFlash a tu lista de remitentes seguros en Gmail.
+        </small>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+const imagenesPago = {
+  vip: "https://i.ibb.co/Vc8LcBx9/Izi-500-x-500-px.png",
+  occidente: "https://i.ibb.co/Vc8LcBx9/Izi-500-x-500-px.png",
+  norte: "https://i.ibb.co/Vc8LcBx9/Izi-500-x-500-px.png"
+};
+
+const precios = {
+  vip: 1500.00,
+  occidente: 400.20,
+  norte: 289.80
+};
+
+const nombres = {
+  vip: "ZONA VIP",
+  occidente: "Tribuna Occidente",
+  norte: "Tribuna Norte"
+};
+
+let countdownInterval = null;
+const SESSION_DURATION_SECONDS = 10 * 60; // 10 minutos
+
+function generarPago(){
+  const emailInput = document.getElementById("email");
+  const email = emailInput.value.trim();
+  const zona = document.getElementById("zona").value;
+  const cantidad = Number(document.getElementById("cantidad").value);
+
+  if(!email || !email.toLowerCase().endsWith("@gmail.com")){
+    alert("Ingresa un correo Gmail válido para poder enviarte la confirmación de compra.");
+    emailInput.focus();
+    return;
+  }
+
+  document.getElementById("resultBox").style.display = "none";
+  document.getElementById("loadingBox").style.display = "block";
+  document.getElementById("sessionStatus").innerText = "Generando código de pago y activando sesión segura de compra.";
+
+  setTimeout(() => {
+    const total = precios[zona] * cantidad;
+    const codigo = "TF-" + Math.floor(100000 + Math.random() * 900000);
+
+    document.getElementById("loadingBox").style.display = "none";
+    document.getElementById("resultBox").style.display = "block";
+
+    document.getElementById("qrImg").src = imagenesPago[zona];
+    document.getElementById("payCode").innerText = codigo;
+    document.getElementById("mailOut").innerText = email;
+    document.getElementById("zonaOut").innerText = nombres[zona] + " × " + cantidad;
+    document.getElementById("totalOut").innerText = total.toFixed(2);
+
+    document.getElementById("countdownBox").style.display = "block";
+    document.getElementById("sessionStatus").innerText =
+      "Código y sesión activos. Completa el pago antes de que el tiempo expire para garantizar la disponibilidad de tus entradas.";
+
+    iniciarCuentaRegresiva(SESSION_DURATION_SECONDS);
+  }, 2500);
+}
+
+function iniciarCuentaRegresiva(segundos){
+  let tiempoRestante = segundos;
+
+  if(countdownInterval){
+    clearInterval(countdownInterval);
+  }
+
+  actualizarReloj(tiempoRestante);
+
+  countdownInterval = setInterval(() => {
+    tiempoRestante--;
+
+    if(tiempoRestante <= 0){
+      clearInterval(countdownInterval);
+      tiempoRestante = 0;
+      manejarExpiracionSesion();
+    }
+
+    actualizarReloj(tiempoRestante);
+  }, 1000);
+}
+
+function actualizarReloj(segundos){
+  const minutos = Math.floor(segundos / 60);
+  const seg = segundos % 60;
+  const texto = 
+    String(minutos).padStart(2, "0") + ":" + String(seg).padStart(2, "0");
+
+  document.getElementById("countdownTime").innerText = texto;
+}
+
+function manejarExpiracionSesion(){
+  document.getElementById("sessionStatus").innerText =
+    "La sesión de compra ha expirado por seguridad. El código generado ya no es válido. Genera un nuevo código para continuar con tu compra.";
+
+  // Opcional: ocultar QR o marcarlo como expirado
+  const qrImg = document.getElementById("qrImg");
+  qrImg.style.opacity = "0.4";
+
+  const payCodeElem = document.getElementById("payCode");
+  payCodeElem.style.background = "#4b5563";
+  payCodeElem.innerText = payCodeElem.innerText + " (EXPIRADO)";
+}
+</script>
+
+</body>
+</html>
